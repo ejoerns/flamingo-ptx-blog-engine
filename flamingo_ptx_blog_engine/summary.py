@@ -9,7 +9,6 @@ def _summary(context):
         def run(self):
             html = super().parse_content(context)
 
-            context.content['has_summary'] = True
             context.content['summary'] = html
 
             return []
@@ -48,6 +47,9 @@ class Summary:
 
     def templating_engine_setup(self, context, templating_engine):
         def render_summary(content):
+            if not content['summary']:
+                return ''
+
             if '{' in content['summary']:
                 template = context.templating_engine.env.from_string(
                     content['summary'],
@@ -67,7 +69,7 @@ class Summary:
 
     def contents_parsed(self, context):
         # find summaries
-        for content in context.contents.filter(has_summary=True):
+        for content in context.contents.filter(type="blog"):
             if content['summary']:
                 continue
 
